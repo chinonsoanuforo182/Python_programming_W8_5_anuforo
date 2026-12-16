@@ -1,85 +1,59 @@
-import hashlib
-
-FILENAME = "credentials.txt"
+import loginLib
 
 
-def hash_password(password):
-    return hashlib.md5(password.encode()).hexdigest()
+def userMenu(username):
+    while True:
+        print("User menu:")
+        print("1 - View profile")
+        print("2 - Change password")
+        print("0 - Logout")
+        choice = input("Your choice: ")
+
+        if choice == "1":
+            profile = loginLib.viewProfile(username)
+            print(f"Profile ID {profile[0]} - {profile[1]}")
+        elif choice == "2":
+            loginLib.change_password(username, input("Insert new password: "))
+            print("Password changed!")
+        elif choice == "0":
+            print("Logging out...")
+            return
+        else:
+            print("Unknown option!")
+        print()
 
 
-def register():
-    username = input("Insert username: ")
-    password = input("Insert password: ")
+def main():
+    print("Program starting.")
 
-    hashed_password = hash_password(password)
+    while True:
+        print("Options:")
+        print("1 - Login")
+        print("2 - Register")
+        print("0 - Exit")
+        choice = input("Your choice: ")
 
-    with open(FILENAME, "a") as file:
-        file.write(f"0;{username};{hashed_password}\n")
+        if choice == "1":
+            username = input("Insert username: ")
+            if loginLib.login(username, input("Insert password: ")):
+                print("Authentication successful!")
+                print()
+                userMenu(username)
+            else:
+                print("Authentication failed!")
+        elif choice == "2":
+            username = input("Insert username: ")
+            loginLib.register(username, input("Insert password: "))
+            print("User registration completed!")
+        elif choice == "0":
+            print("Exiting program.")
+            break
+        else:
+            print("Unknown option!")
+        print()
 
-    print("User registration completed!")
-
-
-def login():
-    username = input("Insert username: ")
-    password = input("Insert password: ")
-
-    hashed_password = hash_password(password)
-
-    try:
-        with open(FILENAME, "r") as file:
-            for line in file:
-                parts = line.strip().split(";")
-
-                if parts[1] == username and parts[2] == hashed_password:
-                    print("Login successful!")
-
-                    while True:
-                        print("\nUser options:")
-                        print("1 - View profile")
-                        print("2 - Change password")
-                        print("0 - Logout")
-
-                        choice = input("Your choice: ")
-
-                        if choice == "1":
-                            print(f"Username: {username}")
-
-                        elif choice == "2":
-                            print("Change password not implemented.")
-
-                        elif choice == "0":
-                            print("Logged out.")
-                            return
-
-                    return
-
-        print("Invalid username or password.")
-
-    except FileNotFoundError:
-        print("No users registered.")
+    print("\nProgram ending.")
 
 
-print("Program starting.")
-
-while True:
-    print("\nOptions:")
-    print("1 - Login")
-    print("2 - Register")
-    print("0 - Exit")
-
-    choice = input("Your choice: ")
-
-    if choice == "1":
-        login()
-
-    elif choice == "2":
-        register()
-
-    elif choice == "0":
-        print("Exiting program.")
-        break
-
-    else:
-        print("Invalid choice.")
-
-print("\nProgram ending.")
+if __name__ == "__main__":
+    main()
